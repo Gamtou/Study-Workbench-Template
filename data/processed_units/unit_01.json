@@ -1,0 +1,195 @@
+{
+  "id": "unit_01",
+  "category_id": "core_chapters",
+  "order": 1,
+  "code": "CH01",
+  "syllabus_letter": "M1",
+  "module": "Module 1：软件工程核心哲学（纯中文单栏 + 代码块示范）",
+  "pure_zh": true,
+  "title_zh": "CH01：《程序员修炼之道》核心基石——DRY 原则与正交性（Orthogonality）",
+  "title_en": "",
+  "page_range": "第 1-2 章 · 纯中文单栏示范",
+  "summary_zh": "本章作为通用学习工作台引擎的【纯中文单栏 + 代码块逐行注释】示范章节，提炼《程序员修炼之道（第2版）》中最核心的两大架构法则：DRY（不要重复自己）与正交性（Orthogonality），展示红蓝挖空默背、代码块高亮复制与四合一洗牌闯关。",
+  "exam_tips_zh": [
+    "判断两段代码是否违反 [[R:DRY 原则]] 的唯一标准：不是看字符长相，而是看“[[B:当底层业务规则改变时，是否必须同时修改两处以上的代码]]”。",
+    "检验系统 [[R:正交性]] 的黄金问题：如果将底层数据库或外部通知渠道替换掉，[[B:受波及而被迫修改的模块是否严格控制在 1 个以内]]？"
+  ],
+  "key_terms": [
+    {"en": "DRY (Don't Repeat Yourself)", "zh": "不要重复自己"},
+    {"en": "Orthogonality", "zh": "正交性（解耦独立性）"},
+    {"en": "SSOT (Single Source of Truth)", "zh": "单一事实数据源"},
+    {"en": "Dependency Injection", "zh": "依赖注入"}
+  ],
+  "mission_clear": [
+    {
+      "code": "CH01-01",
+      "topic_zh": "DRY 原则的本质：知识与意图的唯一权威表示（而非单纯代码外观重复）",
+      "topic_en": "Single, Unambiguous, Authoritative Representation of Knowledge",
+      "priority": "★★ 核心",
+      "priority_level": "memorize",
+      "exam_output_zh": "区分[[R:真正的知识重复]]与[[B:巧合的代码相似]]，用单一权威 Schema 自动生成衍生代码"
+    },
+    {
+      "code": "CH01-02",
+      "topic_zh": "正交性（Orthogonality）：消除模块间的隐式副作用与级联改动",
+      "topic_en": "Eliminating side effects and cascading changes across components",
+      "priority": "★★ 核心",
+      "priority_level": "memorize",
+      "exam_output_zh": "通过[[R:依赖倒置与协议接口]]隔离业务核心与外部基础设施，[[B:使每个组件可被独立替换与单测]]"
+    },
+    {
+      "code": "CH01-03",
+      "topic_zh": "契约式设计（Design by Contract）：前置条件、后置条件与不变式",
+      "topic_en": "Preconditions, Postconditions, and Class Invariants",
+      "priority": "★ 熟悉",
+      "priority_level": "familiar",
+      "exam_output_zh": "在函数边界明确[[R:权利与义务]]，拒绝“既在调用方校验又在被调方重复防御”的懒惰代码"
+    }
+  ],
+  "content_blocks": [
+    {
+      "block_id": 1,
+      "type": "heading",
+      "level": 2,
+      "zh": "1. DRY 原则：消灭知识重复，而非盲目合并代码",
+      "en": ""
+    },
+    {
+      "block_id": 2,
+      "type": "paragraph",
+      "zh": "很多开发者把 [[R:DRY（Don't Repeat Yourself）]] 简单理解为“不要复制粘贴代码”。但《程序员修炼之道》给出的精确定义是：**系统中的每一项知识都必须具有[[R:单一、无歧义、权威的表示（Single, Unambiguous, Authoritative Representation）]]**。[[B:换句话说，DRY 针对的是“业务知识与意图”的重复，而不是“字符表面上的巧合相似”。]]",
+      "en": ""
+    },
+    {
+      "block_id": 3,
+      "type": "table",
+      "header": ["对比维度", "真正的违反 DRY（知识重复）", "伪违反 DRY（巧合的代码相似）"],
+      "rows": [
+        [
+          "底层原因",
+          "[[R:同一条业务规则]]散落在前端、后端、数据库 3 处维护",
+          "两个毫不相干的业务概念恰好在当前阶段具有[[R:相同的数值或校验形态]]"
+        ],
+        [
+          "变更后果",
+          "[[B:业务规则一改，必须同时改 3 个地方，漏改一处即出 Bug]]",
+          "[[B:若强行合并为一个公共函数，当其中一个业务独立演进时反而会破坏另一个业务]]"
+        ],
+        [
+          "重构策略",
+          "建立[[R:单一权威数据源（SSOT）]]并用脚本自动生成衍生代码",
+          "[[R:保持两者独立命名与演进]]，绝不为了省 3 行代码强行耦合"
+        ]
+      ],
+      "zh": "| 对比维度 | 真正的违反 DRY（知识重复） | 伪违反 DRY（巧合的代码相似） |\n| --- | --- | --- |\n| 底层原因 | [[R:同一条业务规则]]散落在前端、后端、数据库 3 处维护 | 两个毫不相干的业务概念恰好在当前阶段具有[[R:相同的数值或校验形态]] |\n| 变更后果 | [[B:业务规则一改，必须同时改 3 个地方，漏改一处即出 Bug]] | [[B:若强行合并为一个公共函数，当其中一个业务独立演进时反而会破坏另一个业务]] |\n| 重构策略 | 建立[[R:单一权威数据源（SSOT）]]并用脚本自动生成衍生代码 | [[R:保持两者独立命名与演进]]，绝不为了省 3 行代码强行耦合 |"
+    },
+    {
+      "block_id": 4,
+      "type": "heading",
+      "level": 2,
+      "zh": "2. 正交性（Orthogonality）与解耦代码实战",
+      "en": ""
+    },
+    {
+      "block_id": 5,
+      "type": "paragraph",
+      "zh": "[[R:正交性（Orthogonality）]]借用自几何学中的垂直坐标轴：沿着 X 轴移动时，在 Y 轴上的投影变化始终为零。在软件工程中，它意味着**[[R:修改一个组件的内部实现，绝不会对系统中的其他无关组件产生副作用]]**。[[B:正交的系统具有两大核心收益：一是大幅提升开发与测试生产力（改动局部化），二是显著降低系统风险（故障被严格隔离在单模块内）。]]",
+      "en": ""
+    },
+    {
+      "block_id": 6,
+      "type": "code",
+      "language": "python",
+      "filename": "orthogonal_order_service.py",
+      "title_zh": "正交重构示范：用 Protocol 与依赖注入隔离业务逻辑与基础设施",
+      "code": "from typing import Protocol\n\nclass MessageSender(Protocol):\n    def notify(self, target: str, content: str) -> bool: ...\n\nclass OrderProcessor:\n    def __init__(self, sender: MessageSender) -> None:\n        # 正交设计：仅依赖抽象协议，不关心底层是邮件、飞书 Webhook 还是短信\n        self._sender = sender\n\n    def checkout(self, order_id: str, user_email: str, amount: float) -> dict:\n        if amount <= 0:\n            raise ValueError('Order amount must be positive')\n        self._sender.notify(user_email, f'Order {order_id} paid: ${amount:.2f}')\n        return {'order_id': order_id, 'paid': amount, 'status': 'OK'}",
+      "explain_zh": "1. 第 3-4 行定义了结构化抽象协议 [[R:MessageSender]]，[[B:切断了订单核心逻辑与具体第三方通知 SDK 之间的硬编码耦合]]。\n2. 第 7-9 行通过[[R:构造函数依赖注入（DI）]]传入 `sender`，[[B:编写单元测试时无需联网发真实邮件，只需传入一个 FakeSender 即可在 1 毫秒内验证完 checkout 逻辑]]。"
+    },
+    {
+      "block_id": 7,
+      "type": "callout",
+      "style": "mike-addon",
+      "title_zh": "⚡ 架构师速查口诀：维护正交性的四条铁律",
+      "title_en": "",
+      "zh": "1. **[[R:让代码保持解耦（Keep Code Decoupled）]]**：[[B:编写“羞怯（Shy）”的代码——不向其他模块暴露自己的内部状态，也不窥探其他模块的私有实现（遵循得墨忒耳定律 Law of Demeter）。]]\n2. **[[R:避免全局数据（Avoid Global Data）]]**：[[B:任何全局单例或共享可变字典都是隐式的耦合通道，一旦修改全局结构，所有读取它的模块都会崩溃。]]\n3. **[[R:避免相似函数（Avoid Similar Functions）]]**：[[B:大量结构雷同的 switch/if-else 分支往往意味着缺失了策略模式（Strategy Pattern）或多态抽象。]]\n4. **[[R:养成批判性复盘习惯]]**：[[B:每次修 Bug 如果需要同时改 3 个以上文件，立即停下来重构边界。]]",
+      "en": ""
+    }
+  ],
+  "interactive": {
+    "flashcards": [
+      {
+        "id": "fc_u01_1",
+        "tag": "★★ 核心 | DRY 原则",
+        "front_zh": "《程序员修炼之道》中对【DRY 原则】的精确定义是什么？",
+        "front_en": "",
+        "back_zh": "系统中的每一项[[R:知识（Knowledge）]]都必须具有[[R:单一、无歧义、权威的表示]]。\n[[B:核心是防止同一条业务规则或数据结构在多处重复维护，而不是机械地把任何长相相似的代码强行合并。]]",
+        "back_en": ""
+      },
+      {
+        "id": "fc_u01_2",
+        "tag": "★★ 核心 | 正交性两大收益",
+        "front_zh": "设计良好的【正交系统（Orthogonal System）】能带来哪两大工程收益？",
+        "front_en": "",
+        "back_zh": "1. [[R:提高生产力（Gain Productivity）]]：[[B:改动局部化，开发与单元测试耗时大幅缩短，组件极易复用与组合。]]\n2. [[R:降低风险（Reduce Risk）]]：[[B:有缺陷的代码区域被严格隔离，替换第三方供应商或底层库时不会引发连锁故障。]]",
+        "back_en": ""
+      }
+    ],
+    "bucket_game": {
+      "title_zh": "🧩 点选归类：将下列工程做法归入【真正的 DRY / 正交设计】或【伪 DRY / 紧耦合反模式】",
+      "instruction_zh": "先点击下方打乱的工程案例词条，再点击上方对应的分类桶。",
+      "buckets": [
+        {"id": "good_arch", "label_zh": "✅ 真正的 DRY 与正交架构", "label_en": "True DRY & Orthogonal"},
+        {"id": "bad_arch", "label_zh": "❌ 伪 DRY 或紧耦合反模式", "label_en": "Coupled Anti-Pattern"}
+      ],
+      "items": [
+        {"id": "b1", "text_zh": "以 JSON Schema 作为唯一权威定义，通过构建脚本自动生成数据库迁移与前端校验代码", "text_en": "", "bucket_id": "good_arch", "explain_zh": "符合[[R:单一权威数据源（SSOT）]]，业务字段变更只需改一处配置文件。"},
+        {"id": "b2", "text_zh": "身份证号校验和优惠券码校验碰巧都是 18 位字符，于是强行合并为一个 `validate_18_chars()` 函数", "text_en": "", "bucket_id": "bad_arch", "explain_zh": "属于[[R:巧合的代码重复]]而非知识重复，[[B:一旦优惠券改为 12 位就会误伤身份证校验或被迫拆回]]。"},
+        {"id": "b3", "text_zh": "业务服务层通过构造函数接收抽象 `Notifier` 接口，不直接 import 具体的第三方短信 SDK", "text_en": "", "bucket_id": "good_arch", "explain_zh": "业务逻辑与通知渠道保持[[R:正交（Orthogonal）]]，可随时切换通知供应商或注入 Mock 测试。"},
+        {"id": "b4", "text_zh": "为了省事定义一个全局字典 `GLOBAL_CONFIG`，所有业务模块都在运行期直接读写里面的键值", "text_en": "", "bucket_id": "bad_arch", "explain_zh": "[[R:全局可变状态]]会把所有模块隐式绑死在一起，[[B:无法并发运行单元测试，且任何一个模块改错键值都会导致全局雪崩]]。"}
+      ]
+    },
+    "scenario_matches": [
+      {
+        "id": "sm_u01_1",
+        "signal_zh": "【架构诊断场景】你在审查一个Web项目的 PR 时发现：仅仅是把底层缓存从 Redis 切换到本地内存字典，作者居然被迫修改了 19 个业务 Controller 文件。这说明该系统违背了哪项核心原则，应当如何重构？",
+        "options": [
+          {"id": "opt_a", "label": "违背了正交性（Orthogonality）与得墨忒耳定律；应提取抽象 CacheRepository 接口并通过依赖注入解耦", "is_correct": true},
+          {"id": "opt_b", "label": "违背了Premature Optimization（过早优化）原则；应删除所有缓存直接裸查数据库", "is_correct": false},
+          {"id": "opt_c", "label": "违背了命名规范；只需把 19 个 Controller 合并进同一个巨型 Python 文件即可", "is_correct": false},
+          {"id": "opt_d", "label": "属于正常现象；任何数据库或缓存切换都必须重写所有业务 Controller", "is_correct": false}
+        ],
+        "pitfall_zh": "架构避坑：在[[R:正交系统]]中，替换基础设施只应影响 **1 个适配器模块**。[[B:如果业务 Controller 直接调用了 `redis_client.hget()`，说明底层实现细节已经泄漏到了业务层。]]"
+      }
+    ],
+    "quizzes": [
+      {
+        "id": "q_u01_1",
+        "source": "CH01 随堂测验 #1",
+        "stem_zh": "下列哪种情况真正违反了《程序员修炼之道》中的 DRY（Don't Repeat Yourself）原则？",
+        "stem_en": "",
+        "options": [
+          {"key": "A", "text_zh": "同一个订单状态枚举值，既在后端 Python 代码里手写了一份，又在前端 JS 和 SQL 注释里各自手抄了一份", "text_en": ""},
+          {"key": "B", "text_zh": "计算商品折扣率的函数和计算员工出勤率的函数都用到了 `round(a / b, 2)`", "text_en": ""},
+          {"key": "C", "text_zh": "两个完全独立的微服务各自拥有自己的 `README.md` 启动说明", "text_en": ""},
+          {"key": "D", "text_zh": "为同一个核心支付函数编写了 3 个覆盖不同边界条件的单元测试用例", "text_en": ""}
+        ],
+        "answer": "A",
+        "explanation_zh": "[[R:订单状态枚举]]属于同一项领域知识，在三处手抄会导致[[B:新增状态时极易漏改一处而引发线上故障]]；而 B 中的 `round(a / b, 2)` 只是基础算术巧合，代表完全不同的业务意图。"
+      },
+      {
+        "id": "q_u01_2",
+        "source": "CH01 随堂测验 #2",
+        "stem_zh": "关于提升系统正交性（Orthogonality）的做法，下列表述错误的是？",
+        "stem_en": "",
+        "options": [
+          {"key": "A", "text_zh": "尽量使用全局单例变量（Global Singleton）在各个模块之间传递上下文数据，以减少函数参数个数", "text_en": ""},
+          {"key": "B", "text_zh": "遵循得墨忒耳定律（Law of Demeter），不直接链式访问其他对象内部的深层私有属性", "text_en": ""},
+          {"key": "C", "text_zh": "通过依赖注入（DI）将外部基础设施（如数据库、消息队列）传入业务对象", "text_en": ""},
+          {"key": "D", "text_zh": "让每个模块只承担单一、边界清晰的职责", "text_en": ""}
+        ],
+        "answer": "A",
+        "explanation_zh": "[[R:全局可变数据（Global Data）]]是正交性的头号杀手：[[B:它会让所有读写该全局变量的模块产生隐式强耦合，导致无法独立测试与局部修改]]。"
+      }
+    ]
+  }
+}

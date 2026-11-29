@@ -1,0 +1,127 @@
+{
+  "id": "unit_02",
+  "category_id": "core_chapters",
+  "order": 2,
+  "code": "CH02",
+  "syllabus_letter": "M2",
+  "module": "Module 2：AI Agent 架构与工具调用（中英双语 + 代码块示范）",
+  "pure_zh": false,
+  "title_zh": "CH02：AI Agent 核心循环——ReAct 范式与确定性工具调用（Tool Calling）",
+  "title_en": "CH02: AI Agent Core Loop — ReAct Paradigm & Deterministic Tool Calling",
+  "page_range": "第 3-4 章 · 中英双语示范",
+  "summary_zh": "本章作为通用学习工作台引擎的【中英双语对照 + 代码块精讲】示范章节，拆解现代大模型 Agent 的核心运行机制：ReAct（Reasoning + Acting）推理行动循环、结构化 JSON Schema 工具声明与沙箱执行边界。",
+  "exam_tips_zh": [
+    "设计 Agent 工具（Tools）时，[[R:工具函数的 Docstring 与参数 Schema]] 直接决定了大模型的调用准确率——[[B:必须显式声明参数的物理含义、枚举范围与何时不该调用该工具]]。",
+    "生产级 Agent 循环必须设置 [[R:最大步数熔断（max_steps）]] 与 [[R:幂等校验]]，[[B:防止模型陷入无限重试循环消耗 Token 或重复执行外部写操作]]。"
+  ],
+  "key_terms": [
+    {"en": "ReAct (Reasoning + Acting)", "zh": "推理与行动协同范式"},
+    {"en": "Tool Calling / Function Calling", "zh": "结构化工具调用"},
+    {"en": "Observation", "zh": "环境观察反馈"},
+    {"en": "Max Steps Circuit Breaker", "zh": "最大步数熔断器"}
+  ],
+  "mission_clear": [
+    {
+      "code": "CH02-01",
+      "topic_zh": "ReAct 核心三步循环：Thought（思考）→ Action（工具调用）→ Observation（环境反馈）",
+      "topic_en": "ReAct 3-Step Loop: Thought -> Action -> Observation",
+      "priority": "★★ 核心",
+      "priority_level": "memorize",
+      "exam_output_zh": "能手写带有[[R:熔断机制（max_steps）]]与[[B:错误回传自愈]]的 Agent 主循环"
+    },
+    {
+      "code": "CH02-02",
+      "topic_zh": "工具 Schema 设计原则：高辨识度命名、强类型约束与错误友好返回",
+      "topic_en": "Tool Schema Design: Clear semantics, strict typing, and actionable error messages",
+      "priority": "★★ 核心",
+      "priority_level": "memorize",
+      "exam_output_zh": "当工具执行报错时，[[B:将结构化异常信息作为 Observation 返回给模型自我修正，而非直接让进程崩溃]]"
+    }
+  ],
+  "content_blocks": [
+    {
+      "block_id": 1,
+      "type": "heading",
+      "level": 2,
+      "zh": "1. ReAct 范式：让大模型在“推理”与“行动”之间闭环",
+      "en": "1. The ReAct Paradigm: Closing the Loop Between Reasoning and Acting"
+    },
+    {
+      "block_id": 2,
+      "type": "paragraph",
+      "zh": "纯文本大模型（LLM）本身无法获取实时外部数据或执行确定性计算。[[R:ReAct（Reasoning + Acting）范式]]通过将模型的[[R:内部思维链（Chain-of-Thought）]]与[[R:外部工具执行（Action）]]交织在一起，[[B:使 Agent 能够先规划下一步动作，调用工具获取真实环境反馈（Observation），再根据反馈动态修正后续计划，从而彻底消除闭门造车的幻觉]]。",
+      "en": "A standalone LLM cannot fetch real-time external data or perform deterministic computation. The [[R:ReAct (Reasoning + Acting) paradigm]] interleaves [[R:internal Chain-of-Thought reasoning]] with [[R:external tool execution (Action)]], [[B:allowing the agent to plan its next move, observe real environment feedback (Observation), and dynamically adapt its plan to eliminate hallucination]]."
+    },
+    {
+      "block_id": 3,
+      "type": "code",
+      "language": "python",
+      "filename": "agent_react_loop.py",
+      "title_zh": "生产级 ReAct Agent 核心循环（含熔断保护与异常回传自愈）",
+      "code": "def run_agent_loop(llm, tools: dict, user_prompt: str, max_steps: int = 8) -> str:\n    messages = [{'role': 'user', 'content': user_prompt}]\n    for step in range(1, max_steps + 1):\n        resp = llm.chat(messages, tools=list(tools.values()))\n        messages.append(resp.message)\n        if not resp.tool_calls:\n            return resp.message['content']\n        for call in resp.tool_calls:\n            fn = tools.get(call.name)\n            try:\n                result = fn(**call.arguments) if fn else f'Error: Unknown tool {call.name}'\n            except Exception as exc:\n                # 将异常作为 Observation 回传，让大模型自主修正参数重试\n                result = f'ToolExecutionError: {exc}'\n            messages.append({'role': 'tool', 'tool_call_id': call.id, 'content': str(result)})\n    raise RuntimeError(f'Agent exceeded max_steps={max_steps} circuit breaker')",
+      "explain_zh": "1. 第 3 行强制设置了 [[R:max_steps 熔断上限]]，[[B:防止 Agent 在外部接口故障时陷入死循环耗尽 API 额度]]。\n2. 第 12-14 行捕获工具运行时异常并转化为 `ToolExecutionError` 字符串回传给 `role: tool`，[[B:赋予大模型看到报错信息后自动调整参数重试（Self-Correction）的能力]]。"
+    }
+  ],
+  "interactive": {
+    "flashcards": [
+      {
+        "id": "fc_u02_1",
+        "tag": "★★ 核心 | ReAct 三步循环",
+        "front_zh": "AI Agent 的【ReAct 循环】由哪三个核心阶段交替组成？",
+        "front_en": "What are the 3 alternating phases of the ReAct agent loop?",
+        "back_zh": "1. [[R:Thought（推理思考）]]：分析当前状态并决定下一步策略\n2. [[R:Action（工具行动）]]：生成结构化工具调用指令与参数\n3. [[R:Observation（环境观察）]]：[[B:接收工具真实执行结果或报错信息，作为下一轮推理的上下文依据]]",
+        "back_en": "[[R:Thought]], [[R:Action]], and [[R:Observation]] ([[B:feeding real execution results back into context for the next reasoning step]])."
+      },
+      {
+        "id": "fc_u02_2",
+        "tag": "★★ 核心 | 异常自愈机制",
+        "front_zh": "当 Agent 调用某个工具发生参数校验失败或 SQL 语法报错时，为什么不应该直接 `raise` 终止整个程序？",
+        "front_en": "Why shouldn't an agent runtime crash immediately when a tool call raises a validation or SQL error?",
+        "back_zh": "应当[[R:捕获异常并将其格式化为 Observation 消息]]回传给大模型。\n[[B:大模型具备极强的错误诊断能力，看到具体的报错提示（如字段名拼写错误）后，能在下一轮循环中自动修正参数并重新调用成功。]]",
+        "back_en": "Catch the exception and return it as a [[R:tool Observation]] [[B:so the LLM can self-correct its arguments in the next turn]]."
+      }
+    ],
+    "bucket_game": {
+      "title_zh": "🧩 点选归类：将下列职责归入【大模型推理层（LLM）】或【确定性运行时沙箱（Runtime）】",
+      "instruction_zh": "先点击下方词条，再点击上方对应的职责分类桶。",
+      "buckets": [
+        {"id": "llm_duty", "label_zh": "🧠 大模型推理层 (LLM Brain)", "label_en": "LLM Reasoning Layer"},
+        {"id": "runtime_duty", "label_zh": "⚙️ 确定性运行时沙箱 (Agent Runtime)", "label_en": "Deterministic Runtime"}
+      ],
+      "items": [
+        {"id": "a1", "text_zh": "理解用户意图并决定应该调用哪个工具、填入什么 JSON 参数", "text_en": "Parse intent and emit structured tool arguments", "bucket_id": "llm_duty", "explain_zh": "属于[[R:语义理解与规划（Thought -> Action）]]，由大模型完成。"},
+        {"id": "a2", "text_zh": "真正发起 HTTP 请求、执行数据库查询并实施 max_steps 步数熔断控制", "text_en": "Execute actual I/O and enforce max_steps circuit breaker", "bucket_id": "runtime_duty", "explain_zh": "属于[[R:确定性代码执行与安全边界控制]]，必须由宿主程序（Runtime）严格接管。"},
+        {"id": "a3", "text_zh": "根据工具返回的报错文本，修正拼写错误的字段名并重新发起调用", "text_en": "Read error observation and self-correct arguments", "bucket_id": "llm_duty", "explain_zh": "利用[[R:Observation 反馈自愈]]是大模型推理层的核心优势。"}
+      ]
+    },
+    "scenario_matches": [
+      {
+        "id": "sm_u02_1",
+        "signal_zh": "【线上故障场景】你的数据库查询 Agent 在遇到一张不存在的表名时，连续 50 次调用同一个错误 SQL，在 2 分钟内烧光了 10 美元 Token 额度。最直接有效的两项工程修复措施是什么？",
+        "options": [
+          {"id": "opt_a", "label": "在 Runtime 循环中强制设置 max_steps（如 8 步）熔断，并在报错 Observation 中附带当前可用表名列表", "is_correct": true},
+          {"id": "opt_b", "label": "将 temperature 调高到 2.0 让模型随机猜表名", "is_correct": false},
+          {"id": "opt_c", "label": "把 try/except 删掉，让所有报错静默返回空字符串 ''", "is_correct": false},
+          {"id": "opt_d", "label": "禁止 Agent 使用任何工具，全部改用纯文本背诵数据库内容", "is_correct": false}
+        ],
+        "pitfall_zh": "工程避坑：静默返回空字符串会让模型误以为“查询成功但无数据”；必须同时配合[[R:步数熔断器（max_steps）]]与[[B:带上下文提示的可行动错误信息（Actionable Error Message）]]。"
+      }
+    ],
+    "quizzes": [
+      {
+        "id": "q_u02_1",
+        "source": "CH02 随堂测验 #1",
+        "stem_zh": "在 ReAct Agent 架构中，工具执行完毕后返回给大模型的结果被称为？",
+        "stem_en": "In a ReAct agent architecture, what is the result returned from tool execution back to the LLM called?",
+        "options": [
+          {"key": "A", "text_zh": "Observation（环境观察反馈）", "text_en": "Observation"},
+          {"key": "B", "text_zh": "Hallucination（模型幻觉）", "text_en": "Hallucination"},
+          {"key": "C", "text_zh": "Gradient（反向传播梯度）", "text_en": "Gradient"},
+          {"key": "D", "text_zh": "Epoch（训练轮次）", "text_en": "Epoch"}
+        ],
+        "answer": "A",
+        "explanation_zh": "ReAct 范式由 [[R:Thought（思考）]] → [[R:Action（行动）]] → [[R:Observation（观察反馈）]] 三步构成闭环。"
+      }
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+# macOS
+.DS_Store
+._*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Optional: uncomment to ignore large raw PDFs/EPUBs in input/
+# input/*.pdf
+# input/*.epub

@@ -1,0 +1,10 @@
+{
+  "core": [
+    "./",
+    "./index.html",
+    "./data/db.js",
+    "./data/course_db.js"
+  ],
+  "images": [],
+  "pdfs": []
+}

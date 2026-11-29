@@ -1,0 +1,9 @@
+{
+  "name": "通用学习工作台引擎 · Study Workbench",
+  "short_name": "SWB",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f5f6f8",
+  "theme_color": "#2563eb",
+  "icons": []
+}
