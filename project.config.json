@@ -3,28 +3,23 @@
   "storage_prefix": "swb.template.",
   "brand": {
     "logo_text": "SWB",
-    "title": "通用学习工作台引擎 · Study Workbench",
-    "subtitle": "Universal Book & Course Deconstruction Engine",
-    "accent_color": "#2563eb",
-    "accent_hover": "#1d4ed8",
-    "accent_soft": "#eff6ff"
+    "title": "学习工作台 · Study Workbench",
+    "subtitle": "课程精读与章节自测",
+    "accent_color": "#455348",
+    "accent_hover": "#324036",
+    "accent_soft": "#e7ece5"
   },
   "reading_defaults": {
     "default_lang_mode": "zh",
     "enable_bilingual_toggle": true,
-    "enable_cloze_bar": true,
-    "enable_code_copy": true
+    "enable_cloze_bar": false,
+    "enable_code_copy": true,
+    "enable_exam_sections": false
   },
   "hero": {
-    "headline": "通用深度学习工作台引擎 (Study Workbench Engine)",
-    "description": "将任意专业书籍（PDF / EPUB / Markdown）、课程讲义或技术文档，一键拆解为带「红蓝重点分层 + 一键挖空默背 + 代码块逐行精讲 + 四合一零打字点选闯关」的本地交互式学习系统。",
-    "callout_tip": "💡 核心工作流：将新书丢入 input/ → 运行 01_ingest_source.py 切片 → 让 AI 按 prompts/ 规范生成章节 JSON → 运行 03_build_db.py 编译即可开箱学习。",
-    "custom_metrics": [
-      {"label": "红字必背 ([[R:...]])", "value": "核心定义 / API / 公式"},
-      {"label": "蓝字逻辑 ([[B:...]])", "value": "推导链条 / 实战因果"},
-      {"label": "代码块精讲 (Code)", "value": "语法高亮 + 逐行注释"},
-      {"label": "零打字自测 (4-in-1)", "value": "闪卡 / 归类桶 / 秒选 / Quiz"}
-    ]
+    "headline": "学习工作台",
+    "description": "按模块和章节学习，在独立的小测里检验掌握程度。",
+    "callout_tip": "浏览章节、完成自测，并随手记录学习笔记。"
   },
   "categories": [
     {
@@ -32,7 +27,7 @@
       "icon": "book",
       "name_zh": "📘 核心章节精讲",
       "name_en": "Core Book Chapters",
-      "blurb_zh": "按原书或讲义章节结构排布，内置 Mission Clear 清单、红蓝高亮挖空、代码块逐行注释与四合一闯关舱。"
+      "blurb_zh": "按课程模块与章节组织精读、代码示例和自测。"
     },
     {
       "id": "mental_models",
@@ -55,5 +50,9 @@
       "name_en": "External Links & Portals",
       "blurb_zh": "配套代码仓库、官方文档、在线沙箱与视频课程入口。"
     }
-  ]
+  ],
+  "version": "1.1.0",
+  "quiz": {
+    "enable_flashcards": false
+  }
 }

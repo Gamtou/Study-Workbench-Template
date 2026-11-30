@@ -22,6 +22,7 @@ import json
 import re
 from datetime import datetime
 from pathlib import Path
+from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG_PATH = ROOT / "project.config.json"
@@ -159,6 +160,8 @@ def build():
     config = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
     categories = config.get("categories") or []
     core_cat_id = categories[0]["id"] if categories else "core_chapters"
+    app_version = str(config.get("version", "1.0.0"))
+    use_flashcards = config.get("quiz", {}).get("enable_flashcards", True)
     default_pure_zh = (config.get("reading_defaults", {}).get("default_lang_mode", "zh") == "zh")
 
     proc_files = sorted(PROC_DIR.glob("*.json"))
@@ -199,6 +202,8 @@ def build():
         unit_inter = u.get("interactive") or {}
 
         blocks = normalize_blocks(u.get("content_blocks") or [])
+        if not blocks:
+            raise ValueError(f"{unit_id}: content_blocks 不能为空")
         total_blocks += len(blocks)
         is_pure_zh = detect_is_pure_zh(blocks, u, default_pure_zh)
 
@@ -224,6 +229,7 @@ def build():
         quiz_id = f"{unit_id}_quiz"
         this_unit_ids = []
         node_total = len(knowledge_slices)
+        preface = blocks[:h2_indices[0]]
 
         for idx, sl in enumerate(knowledge_slices, 1):
             global_order += 1
@@ -237,6 +243,8 @@ def build():
             node_code = f"{unit_code}.{idx}"
             node_id = f"{unit_id}_n{idx:02d}"
             this_unit_ids.append(node_id)
+            if idx == 1:
+                body_blocks = preface + body_blocks
             promoted_blocks = renumber_and_promote(body_blocks)
 
             # 匹配或继承星级
@@ -288,7 +296,7 @@ def build():
                 nb["block_id"] = bid
                 recap_blocks.append(nb)
 
-        fc_n = len(unit_inter.get("flashcards") or [])
+        fc_n = len(unit_inter.get("flashcards") or []) if use_flashcards else 0
         bg_n = len((unit_inter.get("bucket_game") or {}).get("items") or [])
         sm_n = len(unit_inter.get("scenario_matches") or [])
         qz_n = len(unit_inter.get("quizzes") or [])
@@ -312,7 +320,7 @@ def build():
             "title_zh": f"🎮 {unit_code} 复盘与闯关 · {unit_title_zh}",
             "title_en": f"{unit_code} Interactive Self-Test Hub" if unit_title_en else "",
             "page_range": page_range,
-            "session_zh": f"闪卡{fc_n} · 归类{bg_n} · 测验{qz_n}",
+            "session_zh": (f"闪卡{fc_n} · " if use_flashcards else "") + f"归类{bg_n} · 情境{sm_n} · 测验{qz_n}",
             "quiz_counts": {"fc": fc_n, "bucket": bg_n, "sm": sm_n, "qz": qz_n},
             "reading_time_min": max(4, round(fc_n * 0.7 + bg_n * 0.5 + sm_n * 1.0 + qz_n * 1.2)),
             "summary_zh": u.get("summary_zh") or "",
@@ -339,7 +347,7 @@ def build():
     # 1. 写入 web/data/course_db.js
     course_payload = {
         "generated_at": now_str,
-        "version": "3.0.0",
+        "version": app_version,
         "syllabus_sections": sections_list,
         "unit_nodes_map": unit_nodes_map,
         "category": categories[0] if categories else {
@@ -365,6 +373,7 @@ def build():
             "title": config.get("brand", {}).get("title", "Study Workbench"),
             "subtitle": config.get("brand", {}).get("subtitle", ""),
             "last_updated": now_str,
+            "version": app_version,
             "source_url": config.get("brand", {}).get("source_url", "#"),
             "epsm_fact_zh": config.get("hero", {}).get("callout_tip", ""),
             "syllabus_sections": sections_list,
@@ -392,14 +401,17 @@ def build():
         "short_name": brand.get("logo_text", "SWB"),
         "start_url": "./index.html",
         "display": "standalone",
-        "background_color": "#f5f6f8",
+        "background_color": "#f5f3ef",
         "theme_color": brand.get("accent_color", "#2563eb"),
-        "icons": [],
+        "icons": [
+            {"src": f"assets/icons/icon-{size}.png", "sizes": f"{size}x{size}", "type": "image/png"}
+            for size in (192, 512)
+        ],
     }
     OUT_MANIFEST.write_text(json.dumps(pwa_manifest, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    imgs = sorted(f"assets/img/course/{p.name}" for p in (WEB_DIR / "assets" / "img" / "course").glob("*.*") if not p.name.startswith("."))
-    pdfs = sorted(f"assets/pdfs/{p.name}" for p in (WEB_DIR / "assets" / "pdfs").glob("*.pdf"))
+    imgs = sorted(quote(p.relative_to(WEB_DIR).as_posix()) for p in (WEB_DIR / "assets" / "img" / "course").glob("*.*") if not p.name.startswith("."))
+    pdfs = sorted(quote(p.relative_to(WEB_DIR).as_posix()) for p in (WEB_DIR / "assets" / "pdfs").glob("*.pdf"))
     OUT_OFFLINE.parent.mkdir(parents=True, exist_ok=True)
     OUT_OFFLINE.write_text(
         json.dumps({"core": ["./", "./index.html", "./data/db.js", "./data/course_db.js"], "images": imgs, "pdfs": pdfs}, ensure_ascii=False, indent=2),

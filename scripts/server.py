@@ -26,7 +26,7 @@ from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
 WEB_DIR = ROOT / "web"
-STATE_PATH = ROOT / "data" / "user_state.json"
+STATE_PATH = Path(os.environ.get("SWB_STATE_PATH") or ROOT / "data" / "user_state.json")
 STATE_LOCK = threading.Lock()
 
 mimetypes.add_type("application/manifest+json", ".webmanifest")
@@ -141,6 +141,9 @@ class WorkbenchHandler(SimpleHTTPRequestHandler):
             return
         try:
             length = int(self.headers.get("Content-Length", "0"))
+            if length < 0:
+                self._send_json({"ok": False, "error": "invalid_content_length"}, HTTPStatus.BAD_REQUEST)
+                return
             if length > 10 * 1024 * 1024:
                 self._send_json({"ok": False, "error": "payload_too_large"}, HTTPStatus.REQUEST_ENTITY_TOO_LARGE)
                 return
@@ -166,7 +169,7 @@ def main():
     parser.add_argument("--open", action="store_true", help="Automatically open browser")
     args = parser.parse_args()
     httpd = ThreadingHTTPServer((args.host, args.port), WorkbenchHandler)
-    url = f"http://{args.host}:{args.port}/index.html"
+    url = f"http://{args.host}:{httpd.server_address[1]}/index.html"
     print(f"[Study Workbench Engine] Listening on {url}", flush=True)
     if args.open:
         threading.Timer(0.6, lambda: webbrowser.open(url)).start()

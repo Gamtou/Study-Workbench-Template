@@ -8,6 +8,14 @@ __pycache__/
 .venv/
 venv/
 
-# Optional: uncomment to ignore large raw PDFs/EPUBs in input/
-# input/*.pdf
-# input/*.epub
+# 本地原料、学习状态和从原料提取的文件
+/input/
+/data/user_state.json*
+/data/raw_units/
+/data/course_manifest.json
+/web/assets/img/course/
+/web/assets/pdfs/
+*.pdf
+*.epub
+*.mobi
+*.azw3
